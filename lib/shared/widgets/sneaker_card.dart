@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
@@ -34,24 +35,10 @@ class SneakerCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(15),
                   ),
                   child: Center(
-                    child: Icon(sneaker.icon, size: 85, color: Colors.black87),
-                  ),
-                ),
-                Positioned(
-                  top: 9,
-                  right: 9,
-                  child: GestureDetector(
-                    onTap: onFavourite,
-                    child: CircleAvatar(
-                      radius: 16,
-                      backgroundColor: Colors.white,
-                      child: Icon(
-                        isFavourite ? Icons.favorite : Icons.favorite_border,
-                        color: isFavourite
-                            ? AppColors.favourite
-                            : AppColors.primaryText,
-                        size: 17,
-                      ),
+                    child: Icon(
+                      sneaker.icon,
+                      size: 85,
+                      color: Colors.black87,
                     ),
                   ),
                 ),
@@ -59,8 +46,10 @@ class SneakerCard extends StatelessWidget {
                   left: 9,
                   bottom: 9,
                   child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 5,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(6),
@@ -78,15 +67,42 @@ class SneakerCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 9),
-          Text(sneaker.brand.toUpperCase(), style: AppTextStyles.productBrand),
           Text(
-            sneaker.name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.productName,
+            sneaker.brand.toUpperCase(),
+            style: AppTextStyles.productBrand,
+          ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  sneaker.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.productName,
+                ),
+              ),
+              GestureDetector(
+                onTap: onFavourite,
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 8),
+                  child: Icon(
+                    isFavourite
+                        ? Icons.favorite
+                        : Icons.favorite_border,
+                    color: isFavourite
+                        ? AppColors.favourite
+                        : AppColors.primaryText,
+                    size: 20,
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 3),
-          Text(sneaker.formattedPrice, style: AppTextStyles.productPrice),
+          Text(
+            sneaker.formattedPrice,
+            style: AppTextStyles.productPrice,
+          ),
         ],
       ),
     );

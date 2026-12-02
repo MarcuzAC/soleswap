@@ -1,5 +1,19 @@
 import 'package:flutter/material.dart';
 
+class SneakerImage {
+  final String path;
+  final int sortOrder;
+
+  const SneakerImage({required this.path, required this.sortOrder});
+
+  factory SneakerImage.fromJson(Map<String, dynamic> json) {
+    return SneakerImage(
+      path: json['path'] as String,
+      sortOrder: json['sort_order'] as int? ?? 0,
+    );
+  }
+}
+
 class Sneaker {
   final String id;
   final String name;
@@ -7,8 +21,7 @@ class Sneaker {
   final String size;
   final String condition;
   final int priceMwk;
-  final Color color;
-  final IconData icon;
+  final List<SneakerImage> images;
 
   const Sneaker({
     required this.id,
@@ -17,9 +30,36 @@ class Sneaker {
     required this.size,
     required this.condition,
     required this.priceMwk,
-    required this.color,
-    this.icon = Icons.directions_run_rounded,
+    this.images = const [],
   });
+
+  factory Sneaker.fromJson(Map<String, dynamic> json) {
+    final rawImages = json['images'] as List<dynamic>? ?? [];
+    final parsed = rawImages
+        .map((e) => SneakerImage.fromJson(e as Map<String, dynamic>))
+        .toList();
+
+    // Fallback: if no images in the relation but image_path is set,
+    // treat it as a single image.
+    final singlePath = json['image_path'] as String?;
+    final images = parsed.isNotEmpty
+        ? parsed
+        : (singlePath != null && singlePath.isNotEmpty)
+            ? [SneakerImage(path: singlePath, sortOrder: 0)]
+            : <SneakerImage>[];
+
+    return Sneaker(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      brand: json['brand'] as String,
+      size: json['size'] as String,
+      condition: json['condition'] as String,
+      priceMwk: json['price_mwk'] as int,
+      images: images,
+    );
+  }
+
+  bool get hasImages => images.isNotEmpty;
 
   String get formattedPrice {
     final s = priceMwk.toString();
@@ -31,60 +71,17 @@ class Sneaker {
     return 'MK ${buffer.toString()}';
   }
 
-  static const List<Sneaker> mockCatalogue = [
-    Sneaker(
-      id: '1',
-      name: 'Air Jordan 1 Retro',
-      brand: 'Jordan',
-      size: '42',
-      condition: 'Like New',
-      priceMwk: 120000,
-      color: Color(0xFFE7E0DA),
-    ),
-    Sneaker(
-      id: '2',
-      name: 'Yeezy Boost 350',
-      brand: 'Adidas',
-      size: '43',
-      condition: 'Good',
-      priceMwk: 95000,
-      color: Color(0xFFE4E3DB),
-    ),
-    Sneaker(
-      id: '3',
-      name: 'Air Force 1 White',
-      brand: 'Nike',
-      size: '41',
-      condition: 'Like New',
-      priceMwk: 85000,
-      color: Color(0xFFE2E5E7),
-    ),
-    Sneaker(
-      id: '4',
-      name: 'Adidas Samba OG',
-      brand: 'Adidas',
-      size: '40',
-      condition: 'Good',
-      priceMwk: 75000,
-      color: Color(0xFFE8E0D6),
-    ),
-    Sneaker(
-      id: '5',
-      name: 'Nike Dunk Low Panda',
-      brand: 'Nike',
-      size: '42',
-      condition: 'Like New',
-      priceMwk: 110000,
-      color: Color(0xFFE9E9E9),
-    ),
-    Sneaker(
-      id: '6',
-      name: 'New Balance 550',
-      brand: 'New Balance',
-      size: '41',
-      condition: 'Good',
-      priceMwk: 92000,
-      color: Color(0xFFE5E0DA),
-    ),
-  ];
+  Color get color {
+    const palette = [
+      Color(0xFFE7E0DA),
+      Color(0xFFE4E3DB),
+      Color(0xFFE2E5E7),
+      Color(0xFFE8E0D6),
+      Color(0xFFE9E9E9),
+      Color(0xFFE5E0DA),
+    ];
+    return palette[id.hashCode.abs() % palette.length];
+  }
+
+  IconData get icon => Icons.directions_run_rounded;
 }

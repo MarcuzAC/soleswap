@@ -1,6 +1,10 @@
+
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'auth_repository.dart';
 import 'models/user.dart';
+import '../cart/cart_provider.dart';
 
 class AuthState {
   final User? user;
@@ -27,36 +31,56 @@ class AuthState {
 }
 
 class AuthController extends StateNotifier<AuthState> {
-  AuthController(this._repo) : super(const AuthState());
+  AuthController(this._repo, this._ref) : super(const AuthState());
 
   final AuthRepository _repo;
+  final Ref _ref;
 
   Future<bool> login(String email, String password) async {
     state = state.copyWith(isLoading: true, clearError: true);
+
     try {
       final user = await _repo.login(email: email, password: password);
+
       state = AuthState(user: user);
+
+      _ref.invalidate(cartProvider);
+
       return true;
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        error: e.toString().replaceFirst('Exception: ', ''),
+        error: _parseError(e),
       );
       return false;
     }
   }
 
-  Future<bool> register(String name, String email, String password) async {
+  Future<bool> register(
+    String name,
+    String email,
+    String phone,
+    String password,
+  ) async {
     state = state.copyWith(isLoading: true, clearError: true);
+
     try {
-      final user =
-          await _repo.register(name: name, email: email, password: password);
+      final user = await _repo.register(
+        name: name,
+        email: email,
+        phone: phone,
+        password: password,
+      );
+
       state = AuthState(user: user);
+
+      _ref.invalidate(cartProvider);
+
       return true;
     } catch (e) {
       state = state.copyWith(
         isLoading: false,
-        error: e.toString().replaceFirst('Exception: ', ''),
+        error: _parseError(e),
       );
       return false;
     }
@@ -64,11 +88,31 @@ class AuthController extends StateNotifier<AuthState> {
 
   Future<void> logout() async {
     await _repo.logout();
+
     state = const AuthState();
+
+    _ref.invalidate(cartProvider);
+  }
+
+  String _parseError(Object e) {
+    if (e is DioException) {
+      final data = e.response?.data;
+
+      if (data is Map && data['detail'] is String) {
+        return data['detail'] as String;
+      }
+
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.connectionError) {
+        return 'Cannot reach the server. Is the backend running?';
+      }
+    }
+
+    return e.toString().replaceFirst('Exception: ', '');
   }
 }
 
 final authControllerProvider =
     StateNotifierProvider<AuthController, AuthState>((ref) {
-  return AuthController(AuthRepository());
+  return AuthController(AuthRepository(), ref);
 });

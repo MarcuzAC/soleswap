@@ -6,12 +6,12 @@ import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../auth/auth_controller.dart';
+import '../orders/orders_screen.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   static const Color _background = Color(0xFFF7F7F5);
-  static const Color _border = Color(0xFFEAEAEA);
 
   Future<void> _openMerchantPortal(BuildContext context) async {
     final uri = Uri.parse(AppConstants.merchantPortalUrl);
@@ -25,7 +25,7 @@ class ProfileScreen extends ConsumerWidget {
 
   Future<void> _signOut(BuildContext context, WidgetRef ref) async {
     await ref.read(authControllerProvider.notifier).logout();
-    if (context.mounted) context.go('/auth/login');
+    if (context.mounted) context.go('/onboarding/onboarding');
   }
 
   @override
@@ -62,7 +62,11 @@ class ProfileScreen extends ConsumerWidget {
                         _MenuItem(
                           icon: Icons.shopping_bag_outlined,
                           title: 'My orders',
-                          onTap: () {},
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const OrdersScreen(),
+                            ),
+                          ),
                         ),
                         _MenuItem(
                           icon: Icons.location_on_outlined,

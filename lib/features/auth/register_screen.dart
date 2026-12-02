@@ -36,6 +36,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   }
 
   Future<void> _submit() async {
+    FocusScope.of(context).unfocus();
+
     if (!_formKey.currentState!.validate()) return;
 
     final controller = ref.read(authControllerProvider.notifier);
@@ -43,18 +45,26 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final success = await controller.register(
       _nameController.text.trim(),
       _emailController.text.trim(),
+      _phoneController.text.trim(),
       _passwordController.text,
     );
 
-    if (success && mounted) {
+    if (!mounted) return;
+
+    if (success) {
       context.go('/');
-    } else if (mounted) {
-      final err = ref.read(authControllerProvider).error;
-      if (err != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(err)),
-        );
-      }
+      return;
+    }
+
+    final err = ref.read(authControllerProvider).error;
+    if (err != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(err),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: _black,
+        ),
+      );
     }
   }
 
@@ -218,6 +228,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
             TextFormField(
               controller: _nameController,
+              enabled: !loading,
               textCapitalization: TextCapitalization.words,
               textInputAction: TextInputAction.next,
               validator: (v) =>
@@ -230,6 +241,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
             TextFormField(
               controller: _emailController,
+              enabled: !loading,
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.next,
               validator: (v) {
@@ -245,6 +257,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
             TextFormField(
               controller: _phoneController,
+              enabled: !loading,
               keyboardType: TextInputType.phone,
               textInputAction: TextInputAction.next,
               validator: (v) {
@@ -264,6 +277,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
             TextFormField(
               controller: _passwordController,
+              enabled: !loading,
               obscureText: _obscure,
               textInputAction: TextInputAction.next,
               validator: (v) =>
@@ -271,7 +285,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               decoration: _inputDecoration(
                 'Password',
                 suffix: IconButton(
-                  onPressed: () => setState(() => _obscure = !_obscure),
+                  onPressed: loading
+                      ? null
+                      : () => setState(() => _obscure = !_obscure),
                   icon: Icon(
                     _obscure
                         ? Icons.visibility_off_outlined
@@ -287,7 +303,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
             TextFormField(
               controller: _confirmController,
+              enabled: !loading,
               obscureText: _obscure,
+              textInputAction: TextInputAction.done,
+              onFieldSubmitted: (_) {
+                if (!loading) _submit();
+              },
               validator: (v) {
                 if (v == null || v.isEmpty) return 'Confirm your password';
                 if (v != _passwordController.text) {
@@ -310,6 +331,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                 style: FilledButton.styleFrom(
                   backgroundColor: _black,
                   foregroundColor: Colors.white,
+                  disabledBackgroundColor: Colors.black38,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
